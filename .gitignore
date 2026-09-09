@@ -1,0 +1,23 @@
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Data files (keep raw & processed data local)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Saved model artifacts
+models/*
+!models/.gitkeep
+
+# OS generated files
+.DS_Store
+Thumbs.db
