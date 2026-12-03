@@ -63,6 +63,8 @@ def load_bio() -> pd.DataFrame:
 
 def update_bio(bio: pd.DataFrame, matched: pd.DataFrame) -> pd.DataFrame:
     new = matched.dropna(subset=["espn_id"])[["player_id", "espn_id", "player_name", "dob", "pos"]]
+    # Today's matches are authoritative: drop older rows that gave one of these ESPN ids to someone else.
+    bio = bio[~bio.espn_id.isin(new.espn_id)]
     bio = pd.concat([bio, new]).drop_duplicates("player_id", keep="last")
     BIO_FILE.parent.mkdir(parents=True, exist_ok=True)
     bio.sort_values("player_id").to_csv(BIO_FILE, index=False)
@@ -104,16 +106,16 @@ def main() -> None:
         season = season_of(today.isoformat(), logs_all)
         sources["mode"] = f"offline replay as of {today}"
     else:
-        from nba_ml.sources import espn, nba_cdn
+        from nba_ml.sources import espn, espn_games
         today = et_today()
-        season, schedule = nba_cdn.fetch_schedule()
+        season, schedule = espn_games.fetch_schedule(today)
         sources["schedule"] = f"ok ({len(schedule)} games)"
         cur = store.load_store()
         cur, history, archived = store.archive_finished_seasons(cur, history, season)
         if archived:
             store.save(history, HISTORY_FILE)
         have = set(cur.game_id) | set(history.game_id)
-        new = nba_cdn.fetch_new_boxscores(schedule, season, have)
+        new = espn_games.fetch_new_boxscores(schedule, season, have, history)
         sources["boxscores"] = f"ok (+{new.game_id.nunique()} games)"
         cur = store.combine(cur, new)
         store.save(cur, STORE_FILE)

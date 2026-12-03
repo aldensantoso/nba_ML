@@ -45,11 +45,13 @@ def train(feat: pd.DataFrame, seasons: list[str], current_season: str,
           holdout_frac: float = 0.15) -> tuple[dict, dict]:
     """Fit on the older part of the data, score the most recent part, then refit on all."""
     rows = training_rows(feat, seasons)
-    # Skip features with no data (e.g. age/starts missing from old logs); they kick in later.
-    usable = [f for f in FEATURES if rows[f].notna().mean() > 0.02]
-    X = rows[usable].astype("float32").to_numpy()
     cut = rows.game_date.quantile(1 - holdout_frac, interpolation="nearest")
     tr, te = (rows.game_date < cut).to_numpy(), (rows.game_date >= cut).to_numpy()
+    # Skip features with no data (e.g. age/starts missing from old logs); they kick in later.
+    # Checked on the training part only: a feature that exists only in recent games (like
+    # starts, which the history lacks) would otherwise be all-empty there and crash the fit.
+    usable = [f for f in FEATURES if rows.loc[tr, f].notna().mean() > 0.02]
+    X = rows[usable].astype("float32").to_numpy()
     log.info("Training rows: %d (holdout from %s: %d)", len(rows), cut, te.sum())
 
     models: dict = {"features": usable, "stats": {}}

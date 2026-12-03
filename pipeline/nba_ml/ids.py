@@ -54,13 +54,19 @@ def match(nba_players: pd.DataFrame, espn: pd.DataFrame) -> pd.DataFrame:
         by_team = e.drop_duplicates("k2").set_index("k2")
         e["k3"] = e.key.str.split().str[-1] + "|" + e.key.str[0] + "|" + e.team
         by_last = e[~e.k3.duplicated(keep=False)].set_index("k3")
+        # An ESPN id already taken by an exact name match is off limits, so e.g. Seth Curry
+        # (same last name, initial and team) can't grab Stephen Curry's id.
+        taken = set(out.espn_id.dropna().astype(int))
         for i in out.index[todo]:
             key, team = out.at[i, "key"], out.at[i, "team"]
             hit = by_team.loc[f"{key}|{team}"] if f"{key}|{team}" in by_team.index else None
             if hit is None and key:
                 k3 = f"{key.split()[-1]}|{key[0]}|{team}"
                 hit = by_last.loc[k3] if k3 in by_last.index else None
+            if hit is not None and int(hit["espn_id"]) in taken:
+                hit = None
             if hit is not None:
+                taken.add(int(hit["espn_id"]))
                 for c in e.columns:
                     if c in out.columns and c not in ("key", "team"):
                         out.at[i, c] = hit[c]

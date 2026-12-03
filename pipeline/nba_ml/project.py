@@ -146,7 +146,8 @@ def injury_risk(logs: pd.DataFrame, season: str, age: float | None, status: str 
             if team_games >= 10:
                 missed.append(1 - len(part) / team_games)
     miss = float(np.mean(missed)) if missed else 0.15
-    age_t = min(max(((age or 27) - 28) * 0.035, 0), 0.3)
+    age = 27 if age is None or pd.isna(age) else age   # unknown age (no ESPN match) -> league-typical
+    age_t = min(max((age - 28) * 0.035, 0), 0.3)
     st = (status or "active").lower()
     st_t = 0.5 if st in _OUT else 0.25 if st in PLAY_PROB and st != "active" else 0.0
     risk = 1 - (1 - min(miss * 1.5, 0.8)) * (1 - age_t) * (1 - st_t)

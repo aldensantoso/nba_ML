@@ -20,7 +20,7 @@ stat by stat, and publishes JSON that a small Next.js website (hosted free on Ve
 GitHub Actions (5x a day)                         Vercel
 ┌───────────────────────────────────────┐        ┌───────────────────────────┐
 │ pipeline/run.py                        │ commit │ web/ (Next.js)            │
-│  1. schedule + box scores (cdn.nba.com)│ ─────► │  reads web/public/data/*  │
+│  1. schedule + box scores (ESPN)       │ ─────► │  reads web/public/data/*  │
 │  2. rosters, ages, injuries (ESPN)     │  JSON  │  /api/espn/league talks   │
 │  3. features → 16 per-stat models      │        │  to ESPN Fantasy for your │
 │  4. projections → web/public/data/     │        │  rosters + scoring        │
@@ -39,8 +39,10 @@ GitHub Actions (5x a day)                         Vercel
 - **Accuracy (honest version).** On held-out games from Feb–Jun 2026 the model missed by **9.6 fantasy points
   per game** vs 10.2 for a last-10-game average (ESPN default scoring), ~5% better overall and ~11% better
   on minutes. A single game is noisy; the edge adds up over a week and a season.
-- **Why not `nba_api`?** stats.nba.com blocks most cloud servers (including GitHub Actions). The pipeline
-  uses cdn.nba.com (the JSON nba.com itself loads) and ESPN's public API, which work from the cloud.
+- **Why not `nba_api`?** stats.nba.com blocks most cloud servers (including GitHub Actions), and since
+  December 2026 cdn.nba.com answers 403 too. The pipeline uses ESPN's public API for everything live
+  (schedule, box scores, rosters, injuries). ESPN players are matched to their NBA.com ids by name so
+  this season joins up with the history; players new to the league get id 100000000 + their ESPN id.
   Your three seasons pulled with `nba_api` seed the history in `data/history/`.
 
 ## Folder layout
@@ -48,7 +50,7 @@ GitHub Actions (5x a day)                         Vercel
 ```
 pipeline/            Python data + model pipeline
   run.py             entry point
-  nba_ml/            sources (cdn.nba.com, ESPN), features, model, projections, export
+  nba_ml/            sources (ESPN), features, model, projections, export
 data/history/        finished seasons (committed) + player bio cache
 data/store/          current-season cache + trained model (NOT committed; lives in the Actions cache)
 web/                 Next.js site (deploy this folder to Vercel)
@@ -116,7 +118,7 @@ cd web && npm install && npm run dev         # http://localhost:3000
 ## Good to know
 - GitHub's scheduled jobs can start 5-30 minutes late at busy times; use **Run workflow** for an instant refresh.
 - Private repos get 2,000 free Action minutes/month; this uses roughly 300.
-- cdn.nba.com and ESPN's APIs are public but unofficial. If one changes, the run fails visibly in the
+- ESPN's APIs are public but unofficial. If one changes, the run fails visibly in the
   Actions tab and the Model page shows which source failed; the site keeps the last good data.
 - When a new season starts, last season's box scores are automatically moved into `data/history/`.
 

@@ -2,7 +2,7 @@
 
 - data/history/player_games_hist.csv.gz : finished past seasons (committed to git, rarely changes)
 - data/store/current_season.csv.gz      : current season, grown by each run (kept in the
-                                           GitHub Actions cache; rebuilt from cdn.nba.com if lost)
+                                           GitHub Actions cache; rebuilt from ESPN if lost)
 """
 from __future__ import annotations
 

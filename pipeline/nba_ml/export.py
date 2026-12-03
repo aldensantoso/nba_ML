@@ -113,7 +113,9 @@ def teams_json(ratings: pd.DataFrame, schedule: pd.DataFrame, season: str, today
         mine = up[(up.home == tri) | (up.away == tri)].sort_values("game_date")
         opps = [g.away if g.home == tri else g.home for g in mine.itertuples()]
         days = sorted(mine.game_date.tolist())
-        b2b = sum(1 for a, b in zip(days, days[1:])
+        end14 = date.fromordinal(today.toordinal() + 14).isoformat()
+        days14 = [d for d in days if d < end14]
+        b2b = sum(1 for a, b in zip(days14, days14[1:])
                   if (date.fromisoformat(b) - date.fromisoformat(a)).days == 1)
         def window(n):
             end = date.fromordinal(today.toordinal() + n).isoformat()

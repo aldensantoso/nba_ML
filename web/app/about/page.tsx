@@ -16,7 +16,7 @@ export default function About() {
         <div className="card">
           <h2>Method</h2>
           <ol className="steps">
-            <li>Every few hours a GitHub Action downloads new box scores, the schedule (cdn.nba.com) and rosters plus the injury report (ESPN).</li>
+            <li>Every few hours a GitHub Action downloads new box scores, the schedule, rosters and the injury report from ESPN.</li>
             <li>For every player-game it builds ~120 features using only earlier games: last 3/5/10 averages, a weighted recent average,
               season and previous-season averages, minutes volatility, usage, shot profile (3PA rate, FT rate, true shooting), rest and back-to-backs,
               home/away, opponent pace, defensive rating and what each opponent allows by stat, teammates out (open minutes), and age.</li>
