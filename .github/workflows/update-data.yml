@@ -11,6 +11,13 @@ on:
     - cron: "23 23 * * *"   # right before tip-off (late scratches)
     - cron: "47 3 * * *"    # late evening
   workflow_dispatch: {}      # lets you click "Run workflow" on GitHub any time
+  # Also run right away when the pipeline code or this file changes on main.
+  # (The bot's own data commits only touch web/public/data and data/history, so they don't loop.)
+  push:
+    branches: [main]
+    paths:
+      - "pipeline/**"
+      - ".github/workflows/update-data.yml"
 
 permissions:
   contents: write
