@@ -1,5 +1,6 @@
-nba_api
-pandas
-scikit-learn
-xgboost
+-r pipeline/requirements.txt
+# For the archived notebooks in notebooks/archive
 jupyter
+matplotlib
+seaborn
+nba_api

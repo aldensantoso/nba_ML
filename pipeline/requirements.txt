@@ -1,0 +1,6 @@
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.4
+requests>=2.31
+# Optional, only for backfilling old seasons from stats.nba.com from your own computer:
+# nba_api

@@ -8,15 +8,24 @@ env/
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
-# Data files (keep raw & processed data local)
+# Data: raw downloads and the current-season cache stay local / in the Actions cache.
+# data/history (finished seasons) and web/public/data (site JSON) ARE committed.
 data/raw/*
 data/processed/*
+data/store/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
 # Saved model artifacts
 models/*
 !models/.gitkeep
+
+# Website
+web/node_modules/
+web/.next/
+web/next-env.d.ts.bak
+.vercel/
+.env*.local
 
 # OS generated files
 .DS_Store
