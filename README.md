@@ -9,7 +9,8 @@ stat by stat, and publishes JSON that a small Next.js website (hosted free on Ve
 | **Today** | Top projections tonight, hot/cold players (last 5 vs season), fantasy-relevant injuries, streaming teams |
 | **My Team** | Your ESPN roster under *your league's scoring*: L3/L5/L10, trend, next game, rest-of-week games and points, ROS value, injury risk, and the **best lineup for each day** |
 | **Matchup** | Your projected final score vs this week's opponent and your win chance, day by day |
-| **Waivers** | Every unrostered player ranked for this week (streaming) or rest of season, with how much each beats your weakest player |
+| **Waivers** | Every unrostered player ranked for this week (streaming) or rest of season, with how much each beats your *least valuable* player (rest-of-season value: season-ending injuries = 0, short injuries keep their value) |
+| **Trades** | Suggested 1-for-1 / 2-for-1 / 1-for-2 / 2-for-2 trades, a trade analyzer, and league-wide trade values with buy-low / sell-high / injury-opportunity tags |
 | **Players** | Sortable table of everyone; click a player for game log, shot profile and per-game projections |
 | **Teams** | Offense/defense/net rating, pace, games and back-to-backs in the next 7/14 days, strength of schedule |
 | **Model** | How projections work and how accurate they are on games the model never saw |

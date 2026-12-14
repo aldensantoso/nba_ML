@@ -151,6 +151,9 @@ def main() -> None:
         info["inj_status"] = info.espn_id.map(lambda e: inj.status.get(e) if pd.notna(e) else None)
         info["inj_comment"] = info.espn_id.map(lambda e: inj.comment.get(e) if pd.notna(e) else None)
         info["inj_return"] = info.espn_id.map(lambda e: inj.return_date.get(e) if pd.notna(e) else None)
+        for col, src in (("inj_long", "long_comment"), ("inj_type", "injury_type"), ("inj_updated", "updated")):
+            if src in inj:
+                info[col] = info.espn_id.map(lambda e, s=inj[src]: s.get(e) if pd.notna(e) else None)
         # Roster-level status as a fallback (e.g. "day-to-day")
         info["inj_status"] = info.inj_status.fillna(info.roster_injury_status)
     elif len(bio):

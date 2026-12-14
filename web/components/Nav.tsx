@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/team", label: "My Team" },
   { href: "/matchup", label: "Matchup" },
   { href: "/waivers", label: "Waivers" },
+  { href: "/trade", label: "Trades" },
   { href: "/players", label: "Players" },
   { href: "/teams", label: "Teams" },
   { href: "/league", label: "League" },

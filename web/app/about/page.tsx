@@ -49,8 +49,10 @@ export default function About() {
         <div className="card">
           <h2>Known limits</h2>
           <ul className="small">
-            <li>Injury risk is a simple score (recent games missed, age, current status), not a medical model.</li>
-            <li>Rest-of-season value is a rough estimate: projection per game × team games left × availability.</li>
+            <li>Injury risk (0–100) is a heuristic, not a medical model: share of team games missed over the last two seasons
+              (players under 15 min/game are skipped), plus age (rises after 28), plus current status (Out or day-to-day).</li>
+            <li>Rest-of-season value = expected FP per game (projection blended with season and recent form) × games he&apos;ll play.
+              Games played subtracts the expected absence from the injury report (season-ending = zero), healthy players out of the rotation, and a small injury-risk discount.</li>
             <li>Rookies and players with few games lean on small samples.</li>
             <li>Built for points leagues; category leagues are not modeled yet.</li>
           </ul>

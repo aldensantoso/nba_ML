@@ -70,13 +70,32 @@ def fetch_injuries() -> pd.DataFrame:
         for inj in team.get("injuries", []):
             ath = inj.get("athlete", {}) or {}
             details = inj.get("details", {}) or {}
+            short = (inj.get("shortComment") or "").strip()
+            long_ = (inj.get("longComment") or "").strip()
             rows.append({
                 "espn_id": _athlete_id(ath),
                 "espn_name": ath.get("displayName"),
                 "status": inj.get("status") or (details.get("fantasyStatus") or {}).get("description"),
-                "comment": inj.get("shortComment") or inj.get("longComment"),
+                "comment": short or long_ or None,
+                # Full write-up, kept only when it says more than the short blurb
+                "long_comment": long_ if long_ and long_ != short else None,
+                "injury_type": _injury_type(details),
                 "return_date": details.get("returnDate"),
                 "updated": inj.get("date"),
             })
-    return pd.DataFrame(rows, columns=["espn_id", "espn_name", "status", "comment",
-                                       "return_date", "updated"])
+    return pd.DataFrame(rows, columns=["espn_id", "espn_name", "status", "comment", "long_comment",
+                                       "injury_type", "return_date", "updated"])
+
+
+def _injury_type(details: dict) -> str | None:
+    """'Knee (Left) - Sprain' from ESPN's injury details, when present."""
+    where = details.get("type") or details.get("location")
+    if not where:
+        return None
+    side = details.get("side")
+    if side and str(side).lower() not in ("not specified", "unknown"):
+        where = f"{where} ({side})"
+    detail = details.get("detail")
+    if detail and str(detail).lower() not in ("not specified", "unknown"):
+        where = f"{where} - {detail}"
+    return str(where)

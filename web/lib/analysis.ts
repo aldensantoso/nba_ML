@@ -1,5 +1,6 @@
 import { fantasyPoints, type Scoring } from "./scoring";
 import type { Meta, Player, ProjGame } from "./types";
+import { valuePlayer, type Valuation } from "./value";
 
 export interface ProjFp extends ProjGame { fp: number; xfp: number }
 
@@ -19,7 +20,8 @@ export interface PlayerView {
   winXfp: number;              // expected FP in the window (x chance he plays)
   n7Games: number;
   n7Xfp: number;
-  ros: number | null;          // rough rest-of-season expected FP
+  ros: number | null;          // rest-of-season expected FP, aware of how long he's out (see value.ts)
+  val: Valuation;              // availability + form behind `ros`
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -38,10 +40,8 @@ export function viewPlayer(p: Player, meta: Meta, sc: Scoring, win: { start: str
   const n7End = addDaysLocal(win.start, 6);
   const in7 = games.filter((g) => g.d >= win.start && g.d <= n7End);
   const perGame = mean(games.slice(0, 5).map((g) => g.fp));
-  const meanP = mean(games.slice(0, 5).map((g) => g.p)) ?? 1;
-  const longRun = 1 - (p.risk ?? 20) / 200;
   const l5 = last(5);
-  return {
+  const view: Omit<PlayerView, "ros" | "val"> = {
     p, fpLog, avgFp,
     l3: last(3), l5, l10: last(10),
     trend: l5 != null && p.log.length >= 5 ? l5 - avgFp : null,
@@ -52,8 +52,9 @@ export function viewPlayer(p: Player, meta: Meta, sc: Scoring, win: { start: str
     winXfp: inWin.reduce((a, g) => a + g.xfp, 0),
     n7Games: in7.length,
     n7Xfp: in7.reduce((a, g) => a + g.xfp, 0),
-    ros: perGame != null ? perGame * p.rosG * (0.5 * meanP + 0.5 * longRun) : null,
   };
+  const val = valuePlayer(view as PlayerView, win.start, meta.season);
+  return { ...view, val, ros: val.ros };
 }
 
 function addDaysLocal(iso: string, n: number): string {

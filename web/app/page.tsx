@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { DataBanner, InjuryBadge, Loading, SortTable, Spark, Trend, fmt, type Col } from "@/components/ui";
+import { DataBanner, InjuryBadge, InjuryNote, Loading, Risk, SortTable, Spark, Trend, fmt, type Col } from "@/components/ui";
 import { shortDate } from "@/lib/dates";
 import { useFantasy } from "@/lib/useFantasy";
 import type { PlayerView } from "@/lib/analysis";
@@ -14,7 +14,7 @@ export default function Today() {
   const regulars = views.filter((v) => v.p.gp >= 5 && v.l5 != null && v.avgFp >= 15);
   const hot = [...regulars].sort((a, b) => (b.trend ?? 0) - (a.trend ?? 0)).slice(0, 10);
   const cold = [...regulars].sort((a, b) => (a.trend ?? 0) - (b.trend ?? 0)).slice(0, 10);
-  const injured = views.filter((v) => v.p.inj && v.avgFp >= 15).sort((a, b) => b.avgFp - a.avgFp).slice(0, 14);
+  const injured = views.filter((v) => v.p.inj && v.avgFp >= 12).sort((a, b) => b.avgFp - a.avgFp);
   const stream = [...data.teams].sort((a, b) => b.g7 - a.g7 || (b.sos7 ?? 0) - (a.sos7 ?? 0)).slice(0, 8);
   const rostered = new Set(lg.league?.teams.flatMap((t) => t.roster.map((r) => r.espnId)) ?? []);
   const m = data.meta.model;
@@ -61,14 +61,17 @@ export default function Today() {
             ]} />
         </div>
 
-        <div className="card flush">
-          <h2>Injury report (fantasy-relevant)</h2>
-          <SortTable<PlayerView> rows={injured} rowKey={(v) => v.p.id}
-            cols={[
-              name,
-              { key: "c", label: "Note", render: (v) => <span className="small muted" title={v.p.inj?.c ?? ""}>{(v.p.inj?.c ?? v.p.inj?.s ?? "").slice(0, 46)}</span> },
-              { key: "avg", label: "Avg FP", num: true, render: (v) => fmt(v.avgFp) },
-            ]} />
+        <div className="card flush span-2">
+          <h2>Injury report (fantasy-relevant, {injured.length})</h2>
+          <div className="scroll">
+            <SortTable<PlayerView> rows={injured} rowKey={(v) => v.p.id} initial={{ key: "avg", desc: true }}
+              cols={[
+                name,
+                { key: "c", label: "Report", wrap: true, render: (v) => <InjuryNote p={v.p} est={v.val.avail.kind === "healthy" ? null : v.val.avail.label} /> },
+                { key: "avg", label: "Avg FP", num: true, sort: (v) => v.avgFp, render: (v) => fmt(v.avgFp) },
+                { key: "risk", label: "Inj. risk", sort: (v) => v.p.risk, render: (v) => <Risk v={v.p.risk} /> },
+              ]} />
+          </div>
         </div>
 
         <div className="card flush">

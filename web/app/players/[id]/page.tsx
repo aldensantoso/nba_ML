@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { DataBanner, InjuryBadge, Loading, Risk, Trend, fmt } from "@/components/ui";
+import { DataBanner, InjuryBadge, InjuryNote, Loading, Risk, Trend, fmt } from "@/components/ui";
 import { fantasyPoints } from "@/lib/scoring";
 import { shortDate } from "@/lib/dates";
 import { useFantasy } from "@/lib/useFantasy";
@@ -28,7 +28,7 @@ export default function PlayerPage() {
           <div>
             <h1>{p.name}<InjuryBadge p={p} /></h1>
             <p className="muted">{p.team} · {p.pos ?? "–"} · age {fmt(p.age, 0)} · {p.gp} games this season</p>
-            {p.inj && <p className="small warn">{p.inj.s}{p.inj.c ? ` — ${p.inj.c}` : ""}{p.inj.r ? ` (expected back ${p.inj.r})` : ""}</p>}
+            {p.inj && <div style={{ maxWidth: 720, marginTop: 4 }}><InjuryNote p={p} est={v.val.avail.label} /></div>}
           </div>
         </div>
       </div>

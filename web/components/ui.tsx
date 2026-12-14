@@ -19,15 +19,34 @@ export function InjuryBadge({ p, espnStatus }: { p: Player | null; espnStatus?: 
   const out = ["out", "injury-reserve", "injured reserve", "suspension"].includes(s);
   const label = out ? (s.includes("susp") ? "SUSP" : "OUT")
     : s.includes("doubt") ? "D" : s.includes("quest") ? "Q" : s.includes("prob") ? "P" : "DTD";
-  const tip = [p?.inj?.s, p?.inj?.c, p?.inj?.r ? `Expected back ${p.inj.r}` : null].filter(Boolean).join(" · ");
+  const tip = [p?.inj?.s, p?.inj?.t, p?.inj?.c, p?.inj?.l, p?.inj?.r ? `ESPN return date ${p.inj.r}` : null].filter(Boolean).join(" · ");
   return <span className={`badge ${out ? "out" : "dtd"}`} title={tip || s}>{label}</span>;
+}
+
+/** The whole injury report for a player: type, full news blurb, ESPN's longer write-up, return estimate. */
+export function InjuryNote({ p, est }: { p: Player; est?: string | null }) {
+  const inj = p.inj;
+  if (!inj) return null;
+  return (
+    <div className="injnote">
+      <div className="small">
+        <b className={/out|susp/i.test(inj.s) ? "bad" : "warn"}>{inj.s}</b>
+        {inj.t && <> · {inj.t}</>}
+        {est ? <> · <span className="muted">{est}</span></> : null}
+        {inj.r && <span className="muted"> · ESPN return date {inj.r.slice(0, 10)}</span>}
+        {inj.u && <span className="muted"> · updated {inj.u}</span>}
+      </div>
+      {inj.c && <p className="small">{inj.c}</p>}
+      {inj.l && <p className="small muted">{inj.l}</p>}
+    </div>
+  );
 }
 
 export function Risk({ v }: { v: number | null }) {
   if (v == null) return <span className="muted">–</span>;
   const color = v >= 50 ? "var(--bad)" : v >= 30 ? "var(--warn)" : "var(--good)";
   return (
-    <span title={`Injury risk ${v}/100 (games missed lately, age, current status)`}>
+    <span title={`Injury risk ${v}/100: share of team games missed over the last two seasons, age (rises after 28), and current injury status. A heuristic, not a medical model.`}>
       <span className="risk"><span style={{ width: `${Math.min(v, 100)}%`, background: color }} /></span>
       <span className="small muted" style={{ marginLeft: 6 }}>{v}</span>
     </span>
@@ -82,6 +101,7 @@ export interface Col<T> {
   label: string;
   title?: string;
   num?: boolean;
+  wrap?: boolean;        // let long text wrap instead of staying on one line
   sort?: (row: T) => number | string | null;
   render: (row: T) => ReactNode;
 }
@@ -122,7 +142,7 @@ export function SortTable<T>({ rows, cols, initial, rowKey, rowClass, limit }: {
         <tbody>
           {shown.map((r) => (
             <tr key={rowKey(r)} className={rowClass?.(r)}>
-              {cols.map((c) => <td key={c.key} className={c.num ? "num" : c.key === "name" ? "name" : ""}>{c.render(r)}</td>)}
+              {cols.map((c) => <td key={c.key} className={c.num ? "num" : c.wrap ? "wrap" : c.key === "name" ? "name" : ""}>{c.render(r)}</td>)}
             </tr>
           ))}
           {!shown.length && <tr><td colSpan={cols.length} className="empty">Nothing to show</td></tr>}

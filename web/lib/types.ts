@@ -27,7 +27,9 @@ export interface Player {
   pos: string | null;
   age: number | null;
   img: string | null;
-  inj: { s: string; c: string | null; r: string | null } | null;
+  /** s status, c short comment, l full write-up, t injury type ("Knee (Left) - Sprain"),
+   *  r ESPN return date, u date of the report. l/t/u appear after the pipeline update. */
+  inj: { s: string; c: string | null; r: string | null; l?: string | null; t?: string | null; u?: string | null } | null;
   risk: number | null;
   gp: number;
   lastGame: string;

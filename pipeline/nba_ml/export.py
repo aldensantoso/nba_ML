@@ -56,7 +56,9 @@ def players_json(cands: pd.DataFrame, logs: pd.DataFrame, proj: pd.DataFrame, se
         get = (lambda k: (None if meta is None or pd.isna(meta.get(k)) else meta.get(k)))
         inj = None
         if get("inj_status"):
-            inj = {"s": get("inj_status"), "c": get("inj_comment"), "r": get("inj_return")}
+            inj = {"s": get("inj_status"), "c": get("inj_comment"), "r": get("inj_return"),
+                   "l": get("inj_long"), "t": get("inj_type"),
+                   "u": str(get("inj_updated"))[:10] if get("inj_updated") else None}
         pj = []
         for p in (proj_by.get(c.player_id, pd.DataFrame()).sort_values("game_date").itertuples()
                   if c.player_id in proj_by else []):
